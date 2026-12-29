@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retrofabs • Visual Menu Setup</title>
+<style>
+*{box-sizing:border-box}body{background:#10151f;color:#f1f4f9;font:16px/1.55 system-ui;margin:auto;padding:5vh 5vw;max-width:830px}header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;color:#ffd669;font-weight:800;letter-spacing:2px}h1{font-size:clamp(30px,6vw,50px);line-height:1.1;margin:26px 0 6px;letter-spacing:-1px}p,small,footer{color:#bac7db}main{border:1px solid #39485e;padding:24px;background:#192232;border-radius:16px;margin:28px 0}button,input{font:inherit;color:inherit;padding:11px 15px;border:1px solid #516480;border-radius:8px;background:#253249}button{cursor:pointer;font-weight:600}button:hover{border-color:#ffd669}button:disabled{opacity:.5;cursor:default}#path{min-width:120px;flex:1;background:#0f1723}#install{background:#ffd669;color:#121820}#status{overflow-wrap:anywhere;border-left:3px solid #ffd669;padding:10px 16px;background:#101925;margin-top:22px}label{font-weight:650}small{display:block;margin:4px 0 22px}#art{accent-color:#ffd669;width:17px;height:17px}footer{font-size:13px}#quit{font-size:14px}
+</style>
+<header>RETROFABS <button id="quit">Exit setup</button></header>
+<h1>Visual Menu <span style="color:#ffd669">1.1 RC1</span></h1>
+<p>Mega EverDrive Pro · Cross-platform installer preview</p>
+<main>
+<label for="path">SD card root</label>
+<div class="row"><input id="path" list="cards" placeholder="Select or enter a mounted path" autocomplete="off"><datalist id="cards"></datalist><button id="scan">Refresh</button></div>
+<small>Choose the drive containing MEGA. Back up the entire card first.</small>
+<label><input type="checkbox" id="art"> Download missing artwork</label>
+<small>GitHub receives requests for matching game titles. Your ROMs and saves stay local. Existing covers are preserved.</small>
+<div class="row"><button id="check">Check card</button><button id="install">Install menu</button><button id="restore">Restore stock</button></div>
+<div id="status" role="status">Looking for cards…</div>
+<button hidden id="stop">Stop artwork</button>
+</main>
+<p>Keep setup open and the card connected until verification finishes. Eject safely through your operating system.</p>
+<footer>Based on Mega Drive Visual Menu by hotdog-face · Noncommercial edition · Uses the RC2 console menu</footer>
+<script>
+const el=id=>document.getElementById(id),token=location.hash.slice(1)
+async function api(action,data){
+ let r=await fetch('/'+action,{method:'POST',headers:{'X-Retrofabs':token},body:JSON.stringify(data||{})})
+ if(!r.ok)throw Error('Request refused. Check the drive and reopen setup.')
+ return r.json()
+}
+function lock(b){for(let id of ['path','scan','art','check','install','restore','quit'])el(id).disabled=b}
+function fail(e){el('status').textContent=e.message+' If disconnected, check the installer before ejecting.';el('stop').hidden=true;lock(false)}
+async function scan(){
+ let a=await api('scan');el('cards').replaceChildren(...a.map(x=>new Option(x,x)))
+ el('path').value=a.length===1?a[0]:''
+ el('status').textContent=a.length?a.length+' candidate(s) found. Check the selected card before installing.':'No card found. Insert it or enter its mount path.'
+}
+async function watch(v){
+ el('status').textContent=v.message;lock(v.busy);el('stop').hidden=!v.busy||!el('art').checked
+ if(v.busy)setTimeout(()=>api('status').then(watch).catch(fail),600)
+}
+for(let action of ['install','check','restore'])el(action).onclick=()=>{
+ let path=el('path').value
+ if(!path)return el('path').focus()
+ if(action!=='check'&&!confirm(el(action).textContent+' on '+path+'? Keep the card connected until verification finishes.'))return
+ lock(true);api('run',{path,action,artwork:el('art').checked}).then(watch).catch(fail)
+}
+el('scan').onclick=()=>scan().catch(fail)
+el('stop').onclick=()=>api('stop').catch(fail)
+el('quit').onclick=()=>api('quit').then(()=>document.querySelector('main').textContent='Setup closed. You can close this tab.').catch(fail)
+api('status').then(v=>v.busy?watch(v):scan()).catch(fail)
+</script></html>

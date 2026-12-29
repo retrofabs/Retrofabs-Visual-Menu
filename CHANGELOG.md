@@ -4,9 +4,18 @@
 
 The original project provides the visual browser, cartridge integration and artwork tooling that made this edition possible. Thank you to **hotdog-face** and the upstream contributors. Vendor code and font credits are in [LICENSE-KRIKZZ.txt](LICENSE-KRIKZZ.txt). The [original noncommercial licence](LICENSE) and its required notice are preserved.
 
+## Cross-platform distribution
+
+### 1.1.0-rc.1
+
+- Added portable Windows x64, macOS Intel and Apple Silicon, Linux x64 and ARM64 packages. Steam Deck uses Linux x64 in Desktop Mode.
+- Added a local browser control panel, detection of common card mount locations, manual path input and optional artwork downloads.
+- Retained the RC2 console menu and existing stock firmware compatibility checks. Stock backup, RC12 rollback copy, helper generation, verified installation and stock recovery work locally.
+- Added temporary-directory regression tests and offline artwork fixtures. Existing slideshow lists remain unchanged. See [testing limits](INSTALL.md) before using a card.
+
 ## Windows distribution
 
-### 1.0.0-rc.2 • Current preview
+### 1.0.0-rc.2 • Previous Windows preview
 
 - Added a Retrofabs footer in the existing tile space across twelve themes. Shortened controller hints to fit.
 - Combined drive detection, firmware verification, local helper generation, backup, installation and optional artwork downloads in one Windows application.
